@@ -1,7 +1,6 @@
 import tkinter as tk
-from tkinter import colorchooser, messagebox, simpledialog
-
-
+from tkinter import colorchooser, messagebox, simpledialog, filedialog
+from PIL import ImageGrab
 class PaintApp:
     def __init__(self, root):
         self.root = root
@@ -32,7 +31,7 @@ class PaintApp:
         # Меню Файл
         file_menu = tk.Menu(menu_bar, tearoff=0)
         file_menu.add_command(label="Очистить", command=self.clear_canvas)
-        file_menu.add_separator()
+        file_menu.add_command(label="Сохранить", command=self.save_canvas)
         file_menu.add_command(label="Выход", command=self.root.quit)
         menu_bar.add_cascade(label="Файл", menu=file_menu)
 
@@ -75,6 +74,31 @@ class PaintApp:
         except Exception as e:
             messagebox.showerror("Ошибка очистки", f"Не удалось очистить холст: {e}")
 
+    def save_canvas(self):
+        """Сохраняет содержимое холста как изображение PNG."""
+        try:
+            # Координаты холста относительно экрана
+            x = self.root.winfo_rootx() + self.canvas.winfo_x()
+            y = self.root.winfo_rooty() + self.canvas.winfo_y()
+            x1 = x + self.canvas.winfo_width()
+            y1 = y + self.canvas.winfo_height()
+
+            # Делаем скриншот только холста
+            img = ImageGrab.grab(bbox=(x, y, x1, y1))
+
+            # Диалог сохранения
+            file_path = filedialog.asksaveasfilename(
+                defaultextension=".png",
+                filetypes=[("PNG files", "*.png"), ("All files", "*.*")],
+                title="Сохранить рисунок"
+            )
+
+            if file_path:
+                img.save(file_path)
+                messagebox.showinfo("Успех", f"Рисунок сохранён как {file_path}")
+        except Exception as e:
+            messagebox.showerror("Ошибка сохранения", f"Не удалось сохранить рисунок: {e}")
+
     def choose_color(self):
         """Выбор цвета кисти."""
         try:
@@ -93,16 +117,13 @@ class PaintApp:
         except Exception as e:
             messagebox.showerror("Ошибка выбора толщины", f"Не удалось установить размер кисти: {e}")
 
-
 def main():
-    """Точка входа в приложение."""
     try:
         root = tk.Tk()
         app = PaintApp(root)
         root.mainloop()
     except Exception as e:
         messagebox.showerror("Критическая ошибка", f"Приложение завершилось с ошибкой: {e}")
-
 
 if __name__ == "__main__":
     main()
